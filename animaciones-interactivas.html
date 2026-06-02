@@ -1,0 +1,1696 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Análisis Crítico: El Planeta que Cambia | Didáctica de las Ciencias Sociales</title>
+  <meta name="description" content="Herramienta educativa interactiva para el análisis crítico del cambio climático en Bolivia usando Google Earth Timelapse y datos satelitales." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-primary: #030712;
+      --bg-secondary: #0c1220;
+      --bg-card: #111827;
+      --bg-card-hover: #1a2438;
+      --accent-blue: #3b82f6;
+      --accent-cyan: #06b6d4;
+      --accent-emerald: #10b981;
+      --accent-amber: #f59e0b;
+      --accent-red: #ef4444;
+      --accent-purple: #8b5cf6;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #475569;
+      --border: #1e293b;
+      --border-active: #334155;
+      --glacier-blue: #7dd3fc;
+      --glacier-glow: rgba(125, 211, 252, 0.15);
+      --danger-glow: rgba(239, 68, 68, 0.15);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      overflow-x: hidden;
+      line-height: 1.6;
+    }
+
+    /* ─── ANIMATED BACKGROUND ─────────────────────────────────── */
+    .bg-stars {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background:
+        radial-gradient(ellipse at 20% 10%, rgba(59,130,246,0.08) 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 90%, rgba(16,185,129,0.06) 0%, transparent 50%),
+        radial-gradient(ellipse at 50% 50%, rgba(139,92,246,0.04) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    /* ─── HERO ─────────────────────────────────────────────────── */
+    .hero {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2rem 1.5rem;
+      overflow: hidden;
+    }
+
+    .hero-bg-img {
+      position: absolute;
+      inset: 0;
+      background-image: url('hero_earth.png');
+      background-size: cover;
+      background-position: center;
+      opacity: 0.18;
+      z-index: 0;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 50% 40%, rgba(59,130,246,0.18) 0%, transparent 70%),
+        linear-gradient(to bottom, rgba(3,7,18,0.3) 0%, rgba(3,7,18,0.9) 100%);
+      animation: pulse-glow 6s ease-in-out infinite alternate;
+      z-index: 0;
+    }
+
+    @keyframes pulse-glow {
+      0% { opacity: 0.6; transform: scale(1); }
+      100% { opacity: 1; transform: scale(1.05); }
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(59,130,246,0.15);
+      border: 1px solid rgba(59,130,246,0.3);
+      border-radius: 2rem;
+      padding: 0.4rem 1rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent-blue);
+      margin-bottom: 2rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .badge-dot {
+      width: 6px; height: 6px;
+      background: var(--accent-blue);
+      border-radius: 50%;
+      animation: blink 1.5s ease-in-out infinite;
+    }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+
+    .hero h1 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(2.2rem, 6vw, 5rem);
+      font-weight: 800;
+      line-height: 1.1;
+      margin-bottom: 1.5rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero h1 span.gradient-text {
+      background: linear-gradient(135deg, var(--glacier-blue) 0%, var(--accent-cyan) 40%, var(--accent-blue) 70%, var(--accent-purple) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-subtitle {
+      font-size: clamp(1rem, 2.5vw, 1.3rem);
+      color: var(--text-secondary);
+      max-width: 700px;
+      margin: 0 auto 3rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-stats {
+      display: flex;
+      gap: 2rem;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 3rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .stat-box {
+      background: rgba(17,24,39,0.8);
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      padding: 1.2rem 1.8rem;
+      text-align: center;
+      backdrop-filter: blur(10px);
+      transition: transform 0.3s, border-color 0.3s;
+    }
+    .stat-box:hover { transform: translateY(-4px); border-color: var(--accent-blue); }
+    .stat-value {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 2rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--accent-red), var(--accent-amber));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .stat-label { font-size: 0.8rem; color: var(--text-muted); margin-top: 0.2rem; }
+
+    .scroll-hint {
+      position: absolute;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      animation: bounce 2s ease-in-out infinite;
+    }
+    @keyframes bounce { 0%,100%{transform:translateX(-50%) translateY(0)} 50%{transform:translateX(-50%) translateY(8px)} }
+    .scroll-arrow { font-size: 1.2rem; }
+
+    /* ─── MAIN CONTENT ─────────────────────────────────────────── */
+    main {
+      position: relative;
+      z-index: 1;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 1.5rem 4rem;
+    }
+
+    /* ─── SECTION HEADERS ──────────────────────────────────────── */
+    .section-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--accent-cyan);
+      margin-bottom: 0.75rem;
+    }
+    .section-label::before {
+      content: '';
+      width: 20px; height: 2px;
+      background: var(--accent-cyan);
+    }
+
+    .section-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(1.6rem, 4vw, 2.5rem);
+      font-weight: 700;
+      margin-bottom: 1rem;
+      line-height: 1.2;
+    }
+
+    .section-desc {
+      color: var(--text-secondary);
+      font-size: 1.05rem;
+      max-width: 700px;
+      margin-bottom: 3rem;
+      line-height: 1.7;
+    }
+
+    /* ─── WHAT IS IT CARD ──────────────────────────────────────── */
+    .intro-section {
+      margin-bottom: 5rem;
+    }
+
+    .tool-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 1.5rem;
+      overflow: hidden;
+      transition: border-color 0.3s;
+    }
+    .tool-card:hover { border-color: var(--border-active); }
+
+    .tool-card-header {
+      background: linear-gradient(135deg, rgba(59,130,246,0.1), rgba(6,182,212,0.05));
+      border-bottom: 1px solid var(--border);
+      padding: 2rem 2.5rem;
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+    }
+
+    .tool-icon {
+      width: 56px; height: 56px;
+      background: linear-gradient(135deg, var(--accent-blue), var(--accent-cyan));
+      border-radius: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      flex-shrink: 0;
+      box-shadow: 0 4px 20px rgba(59,130,246,0.3);
+    }
+
+    .tool-meta h3 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.4rem;
+      font-weight: 700;
+    }
+    .tool-meta p { color: var(--text-secondary); font-size: 0.9rem; margin-top: 0.2rem; }
+
+    .tool-card-body {
+      padding: 2.5rem;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+    }
+    @media (max-width: 768px) { .tool-card-body { grid-template-columns: 1fr; } }
+
+    .tool-description p {
+      color: var(--text-secondary);
+      line-height: 1.8;
+      font-size: 1rem;
+    }
+
+    .tool-features { list-style: none; display: flex; flex-direction: column; gap: 0.8rem; }
+    .tool-features li {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+    }
+    .feature-icon {
+      width: 24px; height: 24px;
+      background: rgba(16,185,129,0.15);
+      border: 1px solid rgba(16,185,129,0.3);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      color: var(--accent-emerald);
+      flex-shrink: 0;
+      margin-top: 0.1rem;
+    }
+
+    /* ─── CASE STUDIES ─────────────────────────────────────────── */
+    .cases-section { margin-bottom: 5rem; }
+
+    .cases-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+    }
+    @media (max-width: 900px) { .cases-grid { grid-template-columns: 1fr; } }
+
+    .case-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 1.5rem;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s;
+      position: relative;
+    }
+    .case-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+    }
+    .case-card.glacier-card:hover { border-color: var(--glacier-blue); box-shadow: 0 20px 60px var(--glacier-glow); }
+    .case-card.lake-card:hover { border-color: var(--accent-red); box-shadow: 0 20px 60px var(--danger-glow); }
+
+    .case-img-wrap {
+      position: relative;
+      height: 220px;
+      overflow: hidden;
+    }
+    .case-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.5s ease;
+    }
+    .case-card:hover .case-img-wrap img { transform: scale(1.05); }
+
+    .case-img-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to bottom, transparent 30%, rgba(3,7,18,0.95) 100%);
+    }
+
+    .case-img-badge {
+      position: absolute;
+      top: 1rem; left: 1rem;
+      padding: 0.3rem 0.8rem;
+      border-radius: 2rem;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .glacier-badge { background: rgba(125,211,252,0.2); border: 1px solid rgba(125,211,252,0.4); color: var(--glacier-blue); }
+    .lake-badge { background: rgba(239,68,68,0.2); border: 1px solid rgba(239,68,68,0.4); color: var(--accent-red); }
+
+    .case-img-coords {
+      position: absolute;
+      bottom: 1rem; right: 1rem;
+      font-size: 0.7rem;
+      color: rgba(255,255,255,0.6);
+      font-family: monospace;
+    }
+
+    .case-body { padding: 1.5rem; }
+
+    .case-location {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    .case-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin-bottom: 0.75rem;
+    }
+
+    .case-desc {
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      line-height: 1.7;
+      margin-bottom: 1.2rem;
+    }
+
+    .case-data-row {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .data-chip {
+      flex: 1;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 0.75rem;
+      text-align: center;
+    }
+    .data-chip-value {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--accent-red);
+    }
+    .data-chip-label { font-size: 0.65rem; color: var(--text-muted); margin-top: 0.1rem; }
+
+    .case-link-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+      width: 100%;
+      padding: 0.85rem;
+      border-radius: 0.75rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.3s;
+      border: none;
+      cursor: pointer;
+    }
+    .glacier-btn {
+      background: rgba(125,211,252,0.12);
+      border: 1px solid rgba(125,211,252,0.25);
+      color: var(--glacier-blue);
+    }
+    .glacier-btn:hover { background: rgba(125,211,252,0.2); border-color: var(--glacier-blue); }
+    .lake-btn {
+      background: rgba(239,68,68,0.12);
+      border: 1px solid rgba(239,68,68,0.25);
+      color: var(--accent-red);
+    }
+    .lake-btn:hover { background: rgba(239,68,68,0.2); border-color: var(--accent-red); }
+
+    /* ─── TIMELINE SLIDER ──────────────────────────────────────── */
+    .timeline-section {
+      margin-bottom: 5rem;
+    }
+
+    .timeline-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 1.5rem;
+      padding: 2.5rem;
+    }
+
+    .timeline-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .year-display {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 3.5rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--accent-blue), var(--glacier-blue));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1;
+    }
+
+    .year-info { text-align: right; }
+    .year-info p { color: var(--text-secondary); font-size: 0.85rem; }
+
+    .slider-wrap {
+      position: relative;
+      padding: 1rem 0;
+      margin-bottom: 1.5rem;
+    }
+
+    .timeline-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 3px;
+      background: var(--border);
+      outline: none;
+      cursor: pointer;
+      position: relative;
+    }
+    .timeline-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent-blue), var(--accent-cyan));
+      cursor: pointer;
+      box-shadow: 0 0 0 4px rgba(59,130,246,0.25);
+      transition: box-shadow 0.2s;
+    }
+    .timeline-slider::-webkit-slider-thumb:hover { box-shadow: 0 0 0 8px rgba(59,130,246,0.2); }
+
+    .timeline-markers {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 0.5rem;
+    }
+    .timeline-markers span {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      font-family: monospace;
+    }
+
+    .timeline-event {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent-blue);
+      border-radius: 0 0.75rem 0.75rem 0;
+      padding: 1rem 1.2rem;
+      margin-bottom: 0.75rem;
+      transition: all 0.4s;
+    }
+    .timeline-event.danger { border-left-color: var(--accent-red); }
+    .timeline-event.warning { border-left-color: var(--accent-amber); }
+    .timeline-event h4 { font-size: 0.9rem; font-weight: 600; margin-bottom: 0.2rem; }
+    .timeline-event p { font-size: 0.82rem; color: var(--text-secondary); }
+
+    /* ─── GUÍA DE USO ─────────────────────────────────────────── */
+    .guide-section { margin-bottom: 5rem; }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.2rem;
+    }
+
+    .step-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 1.25rem;
+      padding: 1.5rem;
+      position: relative;
+      transition: transform 0.3s, border-color 0.3s;
+    }
+    .step-card:hover { transform: translateY(-4px); border-color: var(--border-active); }
+
+    .step-number {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent-blue), var(--accent-cyan));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.9rem;
+      margin-bottom: 1rem;
+      box-shadow: 0 4px 12px rgba(59,130,246,0.3);
+    }
+
+    .step-card h4 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+    .step-card p { font-size: 0.85rem; color: var(--text-secondary); line-height: 1.6; }
+
+    .step-code {
+      display: inline-block;
+      background: rgba(59,130,246,0.1);
+      border: 1px solid rgba(59,130,246,0.2);
+      border-radius: 0.4rem;
+      padding: 0.15rem 0.5rem;
+      font-family: monospace;
+      font-size: 0.8rem;
+      color: var(--accent-cyan);
+      margin-top: 0.5rem;
+    }
+
+    /* ─── CRITICAL QUESTION ────────────────────────────────────── */
+    .question-section { margin-bottom: 5rem; }
+
+    .question-card {
+      background: linear-gradient(135deg, rgba(139,92,246,0.08) 0%, rgba(59,130,246,0.06) 50%, rgba(16,185,129,0.04) 100%);
+      border: 1px solid rgba(139,92,246,0.3);
+      border-radius: 1.5rem;
+      padding: 3rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .question-card::before {
+      content: '"';
+      position: absolute;
+      top: -1rem;
+      left: 1.5rem;
+      font-size: 10rem;
+      color: rgba(139,92,246,0.08);
+      font-family: Georgia, serif;
+      line-height: 1;
+      pointer-events: none;
+    }
+
+    .question-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(139,92,246,0.15);
+      border: 1px solid rgba(139,92,246,0.3);
+      border-radius: 2rem;
+      padding: 0.35rem 0.9rem;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent-purple);
+      margin-bottom: 1.5rem;
+    }
+
+    .question-text {
+      font-size: clamp(1.1rem, 2.5vw, 1.4rem);
+      font-weight: 500;
+      line-height: 1.7;
+      margin-bottom: 2.5rem;
+      color: var(--text-primary);
+      position: relative;
+      z-index: 1;
+    }
+    .question-text em {
+      color: var(--accent-purple);
+      font-style: normal;
+      font-weight: 600;
+    }
+
+    .response-area {
+      background: rgba(0,0,0,0.3);
+      border: 1px solid var(--border-active);
+      border-radius: 1rem;
+      overflow: hidden;
+    }
+
+    .response-toolbar {
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .response-toolbar span { font-size: 0.75rem; color: var(--text-muted); }
+
+    .char-count { font-size: 0.7rem; color: var(--text-muted); transition: color 0.3s; }
+    .char-count.warning { color: var(--accent-amber); }
+
+    #student-response {
+      width: 100%;
+      min-height: 160px;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text-primary);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.95rem;
+      line-height: 1.7;
+      padding: 1.2rem;
+      resize: vertical;
+    }
+    #student-response::placeholder { color: var(--text-muted); }
+
+    .response-actions {
+      padding: 0.75rem 1rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 0.75rem;
+      justify-content: flex-end;
+    }
+
+    .btn {
+      padding: 0.6rem 1.2rem;
+      border-radius: 0.6rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s;
+    }
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+    }
+    .btn-ghost:hover { border-color: var(--border-active); color: var(--text-primary); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-purple), var(--accent-blue));
+      color: white;
+      box-shadow: 0 4px 15px rgba(139,92,246,0.3);
+    }
+    .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(139,92,246,0.4); }
+
+    .feedback-box {
+      display: none;
+      margin-top: 1.5rem;
+      background: rgba(16,185,129,0.08);
+      border: 1px solid rgba(16,185,129,0.25);
+      border-radius: 1rem;
+      padding: 1.5rem;
+      animation: slideUp 0.3s ease;
+    }
+    .feedback-box.visible { display: block; }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .feedback-box h4 {
+      color: var(--accent-emerald);
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 0.75rem;
+    }
+    .feedback-box p { color: var(--text-secondary); font-size: 0.9rem; line-height: 1.7; }
+
+    /* ─── DIMENSIONS GRID ─────────────────────────────────────── */
+    .dimensions-section { margin-bottom: 5rem; }
+
+    .dim-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.2rem;
+    }
+
+    .dim-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 1.25rem;
+      padding: 1.5rem;
+      transition: all 0.3s;
+    }
+    .dim-card:hover { transform: translateY(-4px); }
+
+    .dim-icon {
+      width: 48px; height: 48px;
+      border-radius: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      margin-bottom: 1rem;
+    }
+
+    .dim-card:nth-child(1) { border-color: rgba(59,130,246,0.3); }
+    .dim-card:nth-child(1) .dim-icon { background: rgba(59,130,246,0.15); }
+    .dim-card:nth-child(1):hover { border-color: var(--accent-blue); box-shadow: 0 10px 40px rgba(59,130,246,0.1); }
+
+    .dim-card:nth-child(2) { border-color: rgba(245,158,11,0.3); }
+    .dim-card:nth-child(2) .dim-icon { background: rgba(245,158,11,0.15); }
+    .dim-card:nth-child(2):hover { border-color: var(--accent-amber); box-shadow: 0 10px 40px rgba(245,158,11,0.1); }
+
+    .dim-card:nth-child(3) { border-color: rgba(16,185,129,0.3); }
+    .dim-card:nth-child(3) .dim-icon { background: rgba(16,185,129,0.15); }
+    .dim-card:nth-child(3):hover { border-color: var(--accent-emerald); box-shadow: 0 10px 40px rgba(16,185,129,0.1); }
+
+    .dim-card:nth-child(4) { border-color: rgba(239,68,68,0.3); }
+    .dim-card:nth-child(4) .dim-icon { background: rgba(239,68,68,0.15); }
+    .dim-card:nth-child(4):hover { border-color: var(--accent-red); box-shadow: 0 10px 40px rgba(239,68,68,0.1); }
+
+    .dim-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+    .dim-desc { font-size: 0.88rem; color: var(--text-secondary); line-height: 1.6; }
+    .dim-prompts { margin-top: 1rem; list-style: none; display: flex; flex-direction: column; gap: 0.4rem; }
+    .dim-prompts li {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      padding-left: 1rem;
+      position: relative;
+    }
+    .dim-prompts li::before {
+      content: '→';
+      position: absolute;
+      left: 0;
+      color: var(--text-muted);
+    }
+
+    /* ─── IMPACT NUMBERS ────────────────────────────────────────── */
+    .impact-section {
+      margin-bottom: 5rem;
+    }
+    .impact-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1.5rem;
+    }
+    .impact-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 1.25rem;
+      padding: 2rem 1.5rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.3s;
+    }
+    .impact-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+    }
+    .impact-card:nth-child(1)::before { background: linear-gradient(90deg, var(--accent-blue), var(--accent-cyan)); }
+    .impact-card:nth-child(2)::before { background: linear-gradient(90deg, var(--accent-red), var(--accent-amber)); }
+    .impact-card:nth-child(3)::before { background: linear-gradient(90deg, var(--accent-purple), var(--accent-blue)); }
+    .impact-card:nth-child(4)::before { background: linear-gradient(90deg, var(--accent-emerald), var(--accent-cyan)); }
+    .impact-card:hover { transform: translateY(-6px); border-color: var(--border-active); }
+
+    .impact-num {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 2.8rem;
+      font-weight: 800;
+      line-height: 1;
+      margin-bottom: 0.5rem;
+    }
+    .impact-card:nth-child(1) .impact-num { color: var(--accent-cyan); }
+    .impact-card:nth-child(2) .impact-num { color: var(--accent-red); }
+    .impact-card:nth-child(3) .impact-num { color: var(--accent-purple); }
+    .impact-card:nth-child(4) .impact-num { color: var(--accent-emerald); }
+    .impact-label { font-size: 0.85rem; color: var(--text-secondary); line-height: 1.4; }
+
+    /* ─── CALL TO ACTION ────────────────────────────────────────── */
+    .cta-section {
+      background: linear-gradient(135deg, rgba(59,130,246,0.08) 0%, rgba(139,92,246,0.06) 100%);
+      border: 1px solid rgba(59,130,246,0.2);
+      border-radius: 1.5rem;
+      padding: 3rem;
+      text-align: center;
+      margin-bottom: 3rem;
+    }
+    .cta-section h2 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(1.5rem, 3vw, 2.2rem);
+      font-weight: 700;
+      margin-bottom: 1rem;
+    }
+    .cta-section p {
+      color: var(--text-secondary);
+      margin-bottom: 2rem;
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .cta-buttons {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .cta-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.9rem 1.8rem;
+      border-radius: 0.75rem;
+      font-size: 0.95rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.3s;
+      cursor: pointer;
+      border: none;
+    }
+    .cta-btn-primary {
+      background: linear-gradient(135deg, var(--accent-blue), var(--accent-cyan));
+      color: white;
+      box-shadow: 0 4px 20px rgba(59,130,246,0.3);
+    }
+    .cta-btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(59,130,246,0.4); }
+    .cta-btn-secondary {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid var(--border-active);
+      color: var(--text-secondary);
+    }
+    .cta-btn-secondary:hover { background: rgba(255,255,255,0.08); color: var(--text-primary); }
+
+    /* ─── FOOTER ────────────────────────────────────────────────── */
+    footer {
+      position: relative;
+      z-index: 1;
+      border-top: 1px solid var(--border);
+      padding: 2rem 1.5rem;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+    }
+    footer span { color: var(--accent-blue); }
+
+    /* ─── PROGRESS BAR ──────────────────────────────────────────── */
+    .progress-bar {
+      position: fixed;
+      top: 0; left: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent-blue), var(--accent-cyan), var(--accent-purple));
+      transition: width 0.1s;
+      z-index: 1000;
+      border-radius: 0 2px 2px 0;
+    }
+
+    /* ─── NAVIGATION ────────────────────────────────────────────── */
+    nav {
+      position: fixed;
+      top: 1rem;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      background: rgba(12,18,32,0.85);
+      border: 1px solid var(--border);
+      border-radius: 2rem;
+      padding: 0.5rem 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+      backdrop-filter: blur(20px);
+    }
+    nav a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.8rem;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+    nav a:hover { color: var(--text-primary); }
+    @media (max-width: 600px) { nav { display: none; } }
+
+    /* ─── WATER LEVEL ANIMATION ──────────────────────────────────── */
+    .water-vis {
+      width: 100%;
+      height: 120px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      overflow: hidden;
+      position: relative;
+      margin: 1.5rem 0;
+    }
+    .water-fill {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      background: linear-gradient(180deg, rgba(59,130,246,0.6) 0%, rgba(6,182,212,0.4) 100%);
+      transition: height 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+      border-radius: 0.5rem 0.5rem 0 0;
+    }
+    .water-label {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: white;
+      white-space: nowrap;
+      z-index: 1;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.5);
+    }
+
+    /* ─── TOAST NOTIFICATION ─────────────────────────────────────── */
+    .toast {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      background: var(--bg-card);
+      border: 1px solid var(--accent-emerald);
+      border-radius: 1rem;
+      padding: 1rem 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+      z-index: 999;
+      transform: translateX(120%);
+      transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      max-width: 320px;
+    }
+    .toast.show { transform: translateX(0); }
+    .toast-icon { font-size: 1.2rem; }
+    .toast-text { font-size: 0.85rem; color: var(--text-secondary); }
+    .toast-text strong { display: block; color: var(--text-primary); font-size: 0.9rem; margin-bottom: 0.1rem; }
+  </style>
+</head>
+<body>
+  <div class="bg-stars"></div>
+  <div class="progress-bar" id="progress-bar"></div>
+
+  <nav>
+    <a href="#herramienta">Herramienta</a>
+    <a href="#casos">Casos</a>
+    <a href="#linea-tiempo">Línea de Tiempo</a>
+    <a href="#analisis">Análisis</a>
+    <a href="#impacto">Impacto</a>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-bg-img"></div>
+    <div class="hero-badge">
+      <span class="badge-dot"></span>
+      Didáctica de las Ciencias Sociales · Geografía
+    </div>
+    <h1>
+      El Planeta que<br />
+      <span class="gradient-text">Cambia ante tus Ojos</span>
+    </h1>
+    <p class="hero-subtitle">
+      Utiliza imágenes satelitales reales de cuatro décadas para transformar a tus estudiantes
+      en <strong>analistas críticos</strong> del cambio climático en Bolivia.
+    </p>
+    <div class="hero-stats">
+      <div class="stat-box">
+        <div class="stat-value">40</div>
+        <div class="stat-label">Años de imágenes satelitales</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-value">-80%</div>
+        <div class="stat-label">Reducción del Glaciar Tuni</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-value">100%</div>
+        <div class="stat-label">Lago Poopó desaparecido</div>
+      </div>
+    </div>
+    <div class="scroll-hint">
+      <span>Explorar</span>
+      <span class="scroll-arrow">↓</span>
+    </div>
+  </section>
+
+  <main>
+    <!-- QUÉ ES -->
+    <section class="intro-section" id="herramienta">
+      <div class="section-label">Herramienta educativa</div>
+      <h2 class="section-title">Google Earth Timelapse:<br />La Historia del Planeta en Imágenes</h2>
+      <p class="section-desc">
+        Una poderosa plataforma global que reúne décadas de imágenes satelitales y las convierte
+        en animaciones continuas que muestran cómo ha cambiado la superficie terrestre.
+      </p>
+      <div class="tool-card">
+        <div class="tool-card-header">
+          <div class="tool-icon">🛰️</div>
+          <div class="tool-meta">
+            <h3>Google Earth Timelapse</h3>
+            <p>Imágenes Landsat & Sentinel-2 · 1984 – Actualidad · Resolución 30m</p>
+          </div>
+        </div>
+        <div class="tool-card-body">
+          <div class="tool-description">
+            <p>
+              Google Earth Timelapse recopila millones de imágenes satelitales capturadas por los satélites
+              Landsat de la NASA y los satélites Sentinel-2 de la ESA durante más de <strong>cuatro décadas</strong>.
+              Al reproducirlas como una animación continua, se revelan cambios invisibles al ojo humano
+              que se vuelven dramáticamente evidentes en segundos.
+            </p>
+            <br />
+            <p>
+              En el aula, esta herramienta transforma la abstracción del "cambio climático" en una
+              <strong>evidencia visual directa e irrefutable</strong>, conectando emocionalmente
+              a los estudiantes con su territorio local.
+            </p>
+          </div>
+          <ul class="tool-features">
+            <li>
+              <span class="feature-icon">✓</span>
+              <span><strong>Gratuito y accesible</strong> desde cualquier navegador, sin instalación</span>
+            </li>
+            <li>
+              <span class="feature-icon">✓</span>
+              <span><strong>Datos reales</strong> de agencias espaciales NASA y ESA</span>
+            </li>
+            <li>
+              <span class="feature-icon">✓</span>
+              <span><strong>Control temporal</strong> para comparar períodos específicos</span>
+            </li>
+            <li>
+              <span class="feature-icon">✓</span>
+              <span><strong>Zoom interactivo</strong> para observar desde lo local hasta lo global</span>
+            </li>
+            <li>
+              <span class="feature-icon">✓</span>
+              <span><strong>Cobertura global</strong> incluyendo regiones remotas de Bolivia</span>
+            </li>
+            <li>
+              <span class="feature-icon">✓</span>
+              <span><strong>Animación automática</strong> que muestra cambios año a año</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- CASOS DE ESTUDIO -->
+    <section class="cases-section" id="casos">
+      <div class="section-label">Casos de estudio en Bolivia</div>
+      <h2 class="section-title">Dos Tragedias Ambientales<br />a Tiempo Real</h2>
+      <p class="section-desc">
+        Haz clic en cada caso para abrir directamente la animación satelital en Google Earth.
+        Tus estudiantes verán con sus propios ojos la magnitud de la crisis.
+      </p>
+      <div class="cases-grid">
+        <!-- CASO 1: GLACIAR TUNI CONDORIRI -->
+        <div class="case-card glacier-card">
+          <div class="case-img-wrap">
+            <img src="tuni_condoriri.png" alt="Glaciar Tuni Condoriri desde el satélite" />
+            <div class="case-img-overlay"></div>
+            <span class="case-img-badge glacier-badge">🏔️ Glaciar</span>
+            <span class="case-img-coords">16°18'S 68°10'W</span>
+          </div>
+          <div class="case-body">
+            <div class="case-location">📍 Cordillera Real · La Paz, Bolivia</div>
+            <h3 class="case-title">Glaciar Tuni Condoriri</h3>
+            <p class="case-desc">
+              El glaciar que abastece de agua a más de <strong>2 millones de personas</strong> en La Paz y El Alto
+              ha retrocedido dramáticamente. En 40 años, ha perdido la mayor parte de su masa de hielo,
+              amenazando el suministro de agua de las ciudades más pobladas de Bolivia.
+            </p>
+            <div class="case-data-row">
+              <div class="data-chip">
+                <div class="data-chip-value">~80%</div>
+                <div class="data-chip-label">Superficie perdida</div>
+              </div>
+              <div class="data-chip">
+                <div class="data-chip-value">2040</div>
+                <div class="data-chip-label">Año estimado de desaparición</div>
+              </div>
+            </div>
+            <a href="https://earth.google.com/web/@-16.3,−68.17,4800a,15000d,35y,0h,0t,0r/data=CgRCAggBMikKJwolCiExT2p0dFNobzltanh1ME9LMFhTNjNJeEQ2Nm1YclRpR1EgAToDCgEw"
+               target="_blank" rel="noopener" class="case-link-btn glacier-btn">
+              🛰️ Ver animación en Google Earth
+            </a>
+          </div>
+        </div>
+
+        <!-- CASO 2: LAGO POOPÓ -->
+        <div class="case-card lake-card">
+          <div class="case-img-wrap">
+            <img src="lago_poopo.png" alt="Lago Poopó desecado desde el satélite" />
+            <div class="case-img-overlay"></div>
+            <span class="case-img-badge lake-badge">🏜️ Lago Desaparecido</span>
+            <span class="case-img-coords">18°45'S 67°05'W</span>
+          </div>
+          <div class="case-body">
+            <div class="case-location">📍 Altiplano · Oruro, Bolivia</div>
+            <h3 class="case-title">Antiguo Lago Poopó</h3>
+            <p class="case-desc">
+              El segundo lago más grande de Bolivia, <strong>declarado muerto en 2015</strong>.
+              Lo que era un cuerpo de agua de más de 3,000 km² es hoy un desierto de sal.
+              Su desaparición destruyó los medios de vida de comunidades indígenas Uru-Murato
+              que dependían de la pesca por siglos.
+            </p>
+            <div class="case-data-row">
+              <div class="data-chip">
+                <div class="data-chip-value">3,000</div>
+                <div class="data-chip-label">km² de agua perdidos</div>
+              </div>
+              <div class="data-chip">
+                <div class="data-chip-value">2015</div>
+                <div class="data-chip-label">Año de desaparición total</div>
+              </div>
+            </div>
+            <a href="https://earth.google.com/web/@-18.72,-67.07,3690a,200000d,35y,0h,0t,0r"
+               target="_blank" rel="noopener" class="case-link-btn lake-btn">
+              🛰️ Ver animación en Google Earth
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LÍNEA DE TIEMPO INTERACTIVA -->
+    <section class="timeline-section" id="linea-tiempo">
+      <div class="section-label">Exploración temporal</div>
+      <h2 class="section-title">Viaje en el Tiempo:<br />1984 → Hoy</h2>
+      <p class="section-desc">
+        Desliza el control para explorar los eventos clave que marcaron la historia ambiental de Bolivia.
+        Úsalo como guía para orientar la observación de la animación satelital.
+      </p>
+
+      <div class="timeline-card">
+        <div class="timeline-header">
+          <div>
+            <div class="year-display" id="year-display">1984</div>
+            <p style="color: var(--text-muted); font-size:0.8rem; margin-top:0.3rem">Año de referencia</p>
+          </div>
+          <div class="year-info">
+            <p id="year-context">Inicio del registro satelital Landsat</p>
+            <p id="year-water" style="margin-top:0.3rem; color: var(--accent-cyan); font-weight:600; font-size:0.9rem">
+              Glaciar Tuni: 100% · Lago Poopó: 100%
+            </p>
+          </div>
+        </div>
+
+        <!-- Barra visual de agua -->
+        <div style="margin-bottom: 0.5rem; font-size: 0.75rem; color: var(--text-muted); display:flex; justify-content:space-between;">
+          <span>Nivel de agua / hielo relativo</span>
+          <span id="pct-display">100%</span>
+        </div>
+        <div class="water-vis">
+          <div class="water-fill" id="water-fill" style="height: 100%;"></div>
+          <div class="water-label" id="water-label">Glaciar y Lagos: Nivel Pleno</div>
+        </div>
+
+        <div class="slider-wrap">
+          <input type="range" class="timeline-slider" id="timeline-slider"
+                 min="1984" max="2024" value="1984" step="1" />
+          <div class="timeline-markers">
+            <span>1984</span>
+            <span>1990</span>
+            <span>1995</span>
+            <span>2000</span>
+            <span>2005</span>
+            <span>2010</span>
+            <span>2015</span>
+            <span>2020</span>
+            <span>2024</span>
+          </div>
+        </div>
+
+        <div id="event-container"></div>
+      </div>
+    </section>
+
+    <!-- GUÍA DE USO EN CLASE -->
+    <section class="guide-section">
+      <div class="section-label">Protocolo de clase</div>
+      <h2 class="section-title">Pasos para la Actividad</h2>
+      <p class="section-desc">
+        Sigue este protocolo para maximizar el impacto crítico de la observación satelital con tus estudiantes.
+      </p>
+      <div class="steps-grid">
+        <div class="step-card">
+          <div class="step-number">1</div>
+          <h4>Activar conocimientos previos</h4>
+          <p>Pregunta: ¿Quién ha visto una montaña nevada? ¿Qué pasaría si ese hielo desapareciera?</p>
+          <span class="step-code">⏱ 5 min</span>
+        </div>
+        <div class="step-card">
+          <div class="step-number">2</div>
+          <h4>Abrir Google Earth Timelapse</h4>
+          <p>Ingresa las coordenadas del Glaciar Tuni Condoriri o del Lago Poopó y activa el modo Timelapse.</p>
+          <span class="step-code">⏱ 3 min</span>
+        </div>
+        <div class="step-card">
+          <div class="step-number">3</div>
+          <h4>Primera observación libre</h4>
+          <p>Deja que la animación corra completa (1984-hoy) sin interrupciones. Pide silencio total.</p>
+          <span class="step-code">⏱ 2 min</span>
+        </div>
+        <div class="step-card">
+          <div class="step-number">4</div>
+          <h4>Observación guiada</h4>
+          <p>Pausa en 1984, 2000, 2010 y 2024. Compara. ¿Qué cambió? ¿A qué velocidad?</p>
+          <span class="step-code">⏱ 10 min</span>
+        </div>
+        <div class="step-card">
+          <div class="step-number">5</div>
+          <h4>Análisis crítico</h4>
+          <p>Introduce la pregunta de análisis. Trabaja en parejas: ¿qué ven? ¿qué significa? ¿qué hacemos?</p>
+          <span class="step-code">⏱ 15 min</span>
+        </div>
+        <div class="step-card">
+          <div class="step-number">6</div>
+          <h4>Puesta en común</h4>
+          <p>Cada pareja comparte sus conclusiones. El docente sintetiza las dimensiones críticas.</p>
+          <span class="step-code">⏱ 10 min</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- PREGUNTA DE ANÁLISIS CRÍTICO -->
+    <section class="question-section" id="analisis">
+      <div class="section-label">Pensamiento crítico</div>
+      <h2 class="section-title">La Pregunta que lo Cambia Todo</h2>
+      <p class="section-desc">
+        Esta pregunta está diseñada para provocar reflexión profunda sobre responsabilidad generacional,
+        justicia ambiental y futuro del territorio.
+      </p>
+      <div class="question-card">
+        <span class="question-eyebrow">🔍 Pregunta de análisis crítico</span>
+        <p class="question-text">
+          Al observar la <em>velocidad de la animación en los últimos 10 años</em>
+          en comparación con los primeros 20, ¿cuál es nuestra
+          <em>responsabilidad generacional</em> y qué pasará con el
+          <em>suministro de agua en La Paz y El Alto</em> para el futuro próximo?
+        </p>
+        <div class="response-area">
+          <div class="response-toolbar">
+            <span>✏️ Espacio para la respuesta del estudiante</span>
+            <span class="char-count" id="char-count">0 / 500 caracteres</span>
+          </div>
+          <textarea id="student-response"
+                    placeholder="Escribe aquí tu análisis crítico. Considera: ¿Qué observas? ¿Qué causa esto? ¿Quién es responsable? ¿Qué consecuencias tiene para tu ciudad? ¿Qué puedes hacer tú?"
+                    maxlength="500"></textarea>
+          <div class="response-actions">
+            <button class="btn btn-ghost" id="clear-btn">Limpiar</button>
+            <button class="btn btn-primary" id="submit-btn">Enviar reflexión ✓</button>
+          </div>
+        </div>
+        <div class="feedback-box" id="feedback-box">
+          <h4>✅ Reflexión registrada</h4>
+          <p>
+            Excelente trabajo analítico. Recuerda conectar tus observaciones con tres dimensiones:
+            <strong>causas históricas</strong> (¿qué decisiones llevaron a esto?),
+            <strong>impacto actual</strong> (¿quiénes sufren más y por qué?) y
+            <strong>acción futura</strong> (¿qué políticas o cambios de comportamiento son urgentes?).
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- DIMENSIONES DE ANÁLISIS -->
+    <section class="dimensions-section">
+      <div class="section-label">Marco de análisis</div>
+      <h2 class="section-title">Cuatro Dimensiones del Análisis Crítico</h2>
+      <p class="section-desc">
+        Para profundizar el pensamiento, guía a los estudiantes a explorar el problema desde estos cuatro ángulos.
+      </p>
+      <div class="dim-grid">
+        <div class="dim-card">
+          <div class="dim-icon">🌡️</div>
+          <h4 class="dim-title">Dimensión Ambiental</h4>
+          <p class="dim-desc">¿Qué procesos naturales y humanos causan la pérdida de hielo y agua?</p>
+          <ul class="dim-prompts">
+            <li>¿Cómo funciona el ciclo del agua en los Andes?</li>
+            <li>¿Qué relación tiene la temperatura global con el glaciar local?</li>
+            <li>¿Cuántos años tardó en formarse ese hielo?</li>
+          </ul>
+        </div>
+        <div class="dim-card">
+          <div class="dim-icon">⚖️</div>
+          <h4 class="dim-title">Dimensión Social y de Justicia</h4>
+          <p class="dim-desc">¿Quiénes sufren primero y con más intensidad las consecuencias?</p>
+          <ul class="dim-prompts">
+            <li>¿Qué comunidades dependen directamente de estos glaciares?</li>
+            <li>¿Qué pasó con los Uru-Murato cuando desapareció el Lago Poopó?</li>
+            <li>¿Es justo que quienes menos contaminan sufran más?</li>
+          </ul>
+        </div>
+        <div class="dim-card">
+          <div class="dim-icon">🏙️</div>
+          <h4 class="dim-title">Dimensión Política y Económica</h4>
+          <p class="dim-desc">¿Qué decisiones políticas y económicas aceleraron o pudieron frenar esto?</p>
+          <ul class="dim-prompts">
+            <li>¿Qué industrias contribuyen más al calentamiento global?</li>
+            <li>¿Qué rol tiene Bolivia frente a los grandes emisores?</li>
+            <li>¿Qué cuesta adaptar el sistema de agua de La Paz?</li>
+          </ul>
+        </div>
+        <div class="dim-card">
+          <div class="dim-icon">🔭</div>
+          <h4 class="dim-title">Dimensión Generacional y Futuro</h4>
+          <p class="dim-desc">¿Qué futuro estamos heredando y qué podemos cambiar todavía?</p>
+          <ul class="dim-prompts">
+            <li>¿Cómo será La Paz en 2050 si la tendencia no cambia?</li>
+            <li>¿Qué acciones concretas pueden tomar los jóvenes hoy?</li>
+            <li>¿Qué tipo de ciudadano quiero ser ante esta crisis?</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- NÚMEROS DE IMPACTO -->
+    <section class="impact-section" id="impacto">
+      <div class="section-label">Datos que importan</div>
+      <h2 class="section-title">El Peso de los Números</h2>
+      <p class="section-desc">
+        Datos concretos para anclar el análisis crítico en la realidad tangible del impacto.
+      </p>
+      <div class="impact-grid">
+        <div class="impact-card">
+          <div class="impact-num">2M+</div>
+          <div class="impact-label">Personas en La Paz y El Alto que dependen del agua glaciar</div>
+        </div>
+        <div class="impact-card">
+          <div class="impact-num">-50m</div>
+          <div class="impact-label">Retroceso promedio anual de glaciares bolivianos desde 1990</div>
+        </div>
+        <div class="impact-card">
+          <div class="impact-num">9,000</div>
+          <div class="impact-label">Personas de la etnia Uru-Murato desplazadas por la pérdida del Lago Poopó</div>
+        </div>
+        <div class="impact-card">
+          <div class="impact-num">2040</div>
+          <div class="impact-label">Año estimado en que desaparecerán los pequeños glaciares bolivianos</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <div class="cta-section">
+      <h2>¿Listo para llevar esto al aula?</h2>
+      <p>
+        Comienza con el Glaciar Tuni Condoriri o el Lago Poopó. Recuerda: no necesitas WiFi para preparar la clase,
+        pero sí para la actividad en vivo. Descarga el material y planifica la sesión.
+      </p>
+      <div class="cta-buttons">
+        <a href="https://earth.google.com/web/search/Glaciar+Tuni+Condoriri+Bolivia/@-16.35,−68.18,4800a,35000d,35y/data=CgRCAggBMikKJwolCiExT2p0dFNobzltanh1ME9LMFhTNjNJeEQ2Nm1YclRpR1EgAToDCgEw"
+           target="_blank" rel="noopener" class="cta-btn cta-btn-primary">
+          🛰️ Abrir Google Earth Timelapse
+        </a>
+        <button class="cta-btn cta-btn-secondary" onclick="window.print()">
+          🖨️ Imprimir esta guía
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <p>
+      Recurso educativo para <span>Didáctica de las Ciencias Sociales</span> ·
+      Datos satelitales: NASA Landsat &amp; ESA Sentinel-2 ·
+      Google Earth Timelapse (1984 – 2024)
+    </p>
+    <p style="margin-top: 0.5rem;">
+      Información científica basada en estudios del IPCC, SENAMHI Bolivia e investigaciones del INAIGEM.
+    </p>
+  </footer>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast">
+    <span class="toast-icon">✅</span>
+    <div class="toast-text">
+      <strong>Reflexión guardada</strong>
+      Excelente análisis crítico. ¡Sigue investigando!
+    </div>
+  </div>
+
+  <script>
+    // ─── PROGRESS BAR ─────────────────────────────────────────────
+    const progressBar = document.getElementById('progress-bar');
+    window.addEventListener('scroll', () => {
+      const scrolled = window.scrollY;
+      const total = document.documentElement.scrollHeight - window.innerHeight;
+      progressBar.style.width = (scrolled / total * 100) + '%';
+    });
+
+    // ─── TIMELINE SLIDER ───────────────────────────────────────────
+    const slider = document.getElementById('timeline-slider');
+    const yearDisplay = document.getElementById('year-display');
+    const yearContext = document.getElementById('year-context');
+    const yearWater = document.getElementById('year-water');
+    const waterFill = document.getElementById('water-fill');
+    const waterLabel = document.getElementById('water-label');
+    const pctDisplay = document.getElementById('pct-display');
+    const eventContainer = document.getElementById('event-container');
+
+    const timelineData = {
+      1984: {
+        context: "Inicio del registro satelital Landsat",
+        glacierPct: 100, lakePct: 100,
+        events: []
+      },
+      1987: {
+        context: "El glaciar muestra primeros signos de retroceso acelerado",
+        glacierPct: 95, lakePct: 98,
+        events: [{ type: 'default', title: '1987 – Primeros registros de retroceso', desc: 'Científicos documentan los primeros indicios de aceleración en el derretimiento glaciar andino.' }]
+      },
+      1992: {
+        context: "Cumbre de Río: primer acuerdo climático global",
+        glacierPct: 85, lakePct: 92,
+        events: [
+          { type: 'default', title: '1992 – Cumbre de la Tierra, Río de Janeiro', desc: 'Primera conferencia global sobre cambio climático. Bolivia firma la Convención Marco de la ONU.' }
+        ]
+      },
+      1998: {
+        context: "El Niño severo impacta el sistema hídrico boliviano",
+        glacierPct: 73, lakePct: 78,
+        events: [
+          { type: 'warning', title: '1998 – El Niño extraordinario', desc: 'Severas sequías en el altiplano boliviano. El Lago Poopó reduce su nivel significativamente.' }
+        ]
+      },
+      2002: {
+        context: "Pérdida de más del 30% de la masa glaciar registrada",
+        glacierPct: 60, lakePct: 70,
+        events: [
+          { type: 'warning', title: '2002 – Informe crítico del IPCC', desc: 'El Panel Intergubernamental sobre el Clima advierte que los glaciares tropicales desaparecerán antes de 2050.' }
+        ]
+      },
+      2007: {
+        context: "Crisis hídrica en La Paz por reducción del glaciar Chacaltaya",
+        glacierPct: 47, lakePct: 58,
+        events: [
+          { type: 'warning', title: '2007 – Chacaltaya prácticamente desaparece', desc: 'El glaciar Chacaltaya (La Paz), que era estación de ski, desaparece casi completamente. La Paz entra en alerta hídrica.' }
+        ]
+      },
+      2009: {
+        context: "Bolivia lidera la agenda de derechos de la Madre Tierra en la ONU",
+        glacierPct: 40, lakePct: 50,
+        events: [
+          { type: 'default', title: '2009 – Bolivia en la Conferencia de Copenhague', desc: 'Bolivia adopta la "Ley de Derechos de la Madre Tierra" y propone la Declaración Universal de la Madre Tierra en la ONU.' }
+        ]
+      },
+      2012: {
+        context: "Lago Poopó pierde más del 50% de su superficie",
+        glacierPct: 33, lakePct: 35,
+        events: [
+          { type: 'danger', title: '2012 – Crisis del Lago Poopó', desc: 'El lago ha perdido más de la mitad de su superficie. Las comunidades pesqueras Uru-Murato sufren hambre y comienzan a migrar.' }
+        ]
+      },
+      2015: {
+        context: "Lago Poopó declarado oficialmente desaparecido",
+        glacierPct: 25, lakePct: 5,
+        events: [
+          { type: 'danger', title: '2015 – Lago Poopó: EXTINCIÓN', desc: 'El Gobierno boliviano declara la desaparición oficial del Lago Poopó. 9,000 Uru-Murato son desplazados. Es declarado desastre ambiental.' }
+        ]
+      },
+      2019: {
+        context: "Movimiento Fridays for Future. Glaciar Tuni pierde 3/4 de su masa",
+        glacierPct: 18, lakePct: 8,
+        events: [
+          { type: 'danger', title: '2019 – Emergencia climática global', desc: 'El movimiento juvenil global por el clima cobra fuerza. Estudios proyectan que sin cambios, La Paz enfrentará crisis hídrica severa para 2030.' }
+        ]
+      },
+      2022: {
+        context: "IPCC: Ventana de acción crítica: solo 10 años para cambiar el rumbo",
+        glacierPct: 14, lakePct: 10,
+        events: [
+          { type: 'danger', title: '2022 – Informe IPCC: Última llamada', desc: 'El IPCC establece que se necesita reducir emisiones a la mitad para 2030 o el calentamiento será irreversible.' }
+        ]
+      },
+      2024: {
+        context: "HOY: El glaciar Tuni ha perdido más del 80% de su masa original",
+        glacierPct: 12, lakePct: 10,
+        events: [
+          { type: 'danger', title: '2024 – Situación actual', desc: 'El Glaciar Tuni Condoriri ha perdido más del 80% de su masa. La Paz y El Alto dependen cada vez más de fuentes de agua alternativas que también están bajo presión.' }
+        ]
+      }
+    };
+
+    function getDataForYear(year) {
+      let closest = 1984;
+      let minDiff = Infinity;
+      Object.keys(timelineData).forEach(y => {
+        const diff = Math.abs(year - parseInt(y));
+        if (diff < minDiff) { minDiff = diff; closest = parseInt(y); }
+      });
+      return timelineData[closest];
+    }
+
+    function interpolate(year) {
+      const keys = Object.keys(timelineData).map(Number).sort((a, b) => a - b);
+      let low = keys[0], high = keys[keys.length - 1];
+      for (let i = 0; i < keys.length - 1; i++) {
+        if (year >= keys[i] && year <= keys[i+1]) { low = keys[i]; high = keys[i+1]; break; }
+      }
+      if (low === high) return timelineData[low];
+      const t = (year - low) / (high - low);
+      const a = timelineData[low], b = timelineData[high];
+      return {
+        glacierPct: Math.round(a.glacierPct + (b.glacierPct - a.glacierPct) * t),
+        lakePct: Math.round(a.lakePct + (b.lakePct - a.lakePct) * t),
+        context: getDataForYear(year).context,
+        events: getDataForYear(year).events
+      };
+    }
+
+    function updateTimeline(year) {
+      const data = interpolate(year);
+      yearDisplay.textContent = year;
+
+      const combined = Math.round((data.glacierPct + data.lakePct) / 2);
+      const height = Math.max(4, combined);
+      waterFill.style.height = height + '%';
+      pctDisplay.textContent = combined + '%';
+
+      // Color del agua según nivel
+      if (combined > 60) {
+        waterFill.style.background = 'linear-gradient(180deg, rgba(59,130,246,0.7) 0%, rgba(6,182,212,0.5) 100%)';
+      } else if (combined > 30) {
+        waterFill.style.background = 'linear-gradient(180deg, rgba(245,158,11,0.7) 0%, rgba(239,68,68,0.4) 100%)';
+      } else {
+        waterFill.style.background = 'linear-gradient(180deg, rgba(239,68,68,0.7) 0%, rgba(127,29,29,0.5) 100%)';
+      }
+
+      if (combined > 60) waterLabel.textContent = `Glaciar: ${data.glacierPct}% · Lago: ${data.lakePct}% del nivel original`;
+      else if (combined > 20) waterLabel.textContent = `⚠️ Reducción crítica: Glaciar ${data.glacierPct}% · Lago ${data.lakePct}%`;
+      else waterLabel.textContent = `🚨 Emergencia: Glaciar ${data.glacierPct}% · Lago Poopó desaparecido`;
+
+      yearContext.textContent = data.context;
+      yearWater.textContent = `Glaciar Tuni: ${data.glacierPct}% · Lago Poopó: ${data.lakePct}%`;
+
+      // Slider color gradient
+      const pct = (year - 1984) / (2024 - 1984) * 100;
+      slider.style.background = `linear-gradient(90deg, #3b82f6 ${pct}%, #1e293b ${pct}%)`;
+
+      // Eventos
+      eventContainer.innerHTML = '';
+      if (data.events && data.events.length > 0) {
+        data.events.forEach(ev => {
+          const div = document.createElement('div');
+          div.className = `timeline-event ${ev.type}`;
+          div.innerHTML = `<h4>${ev.title}</h4><p>${ev.desc}</p>`;
+          eventContainer.appendChild(div);
+        });
+      }
+    }
+
+    slider.addEventListener('input', e => updateTimeline(parseInt(e.target.value)));
+    updateTimeline(1984);
+
+    // Animación automática del slider al cargar (una vez)
+    let autoPlay = null;
+    let autoYear = 1984;
+    function startAutoPlay() {
+      autoPlay = setInterval(() => {
+        autoYear++;
+        if (autoYear > 2024) { clearInterval(autoPlay); return; }
+        slider.value = autoYear;
+        updateTimeline(autoYear);
+      }, 80);
+    }
+    // Iniciar al hacer scroll a la sección
+    const observer = new IntersectionObserver(entries => {
+      if (entries[0].isIntersecting && !autoPlay) {
+        setTimeout(startAutoPlay, 800);
+      }
+    }, { threshold: 0.4 });
+    observer.observe(document.getElementById('linea-tiempo'));
+
+    // ─── RESPONSE AREA ─────────────────────────────────────────────
+    const textarea = document.getElementById('student-response');
+    const charCount = document.getElementById('char-count');
+    const submitBtn = document.getElementById('submit-btn');
+    const clearBtn = document.getElementById('clear-btn');
+    const feedbackBox = document.getElementById('feedback-box');
+
+    textarea.addEventListener('input', () => {
+      const len = textarea.value.length;
+      charCount.textContent = `${len} / 500 caracteres`;
+      charCount.classList.toggle('warning', len > 400);
+    });
+
+    clearBtn.addEventListener('click', () => {
+      textarea.value = '';
+      charCount.textContent = '0 / 500 caracteres';
+      charCount.classList.remove('warning');
+      feedbackBox.classList.remove('visible');
+    });
+
+    submitBtn.addEventListener('click', () => {
+      if (textarea.value.trim().length < 20) {
+        textarea.style.border = '1px solid var(--accent-red)';
+        setTimeout(() => textarea.style.border = '', 2000);
+        return;
+      }
+      feedbackBox.classList.add('visible');
+      showToast();
+      submitBtn.textContent = '✓ Enviado';
+      submitBtn.style.background = 'linear-gradient(135deg, var(--accent-emerald), #059669)';
+    });
+
+    // ─── TOAST ─────────────────────────────────────────────────────
+    const toast = document.getElementById('toast');
+    function showToast() {
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 4000);
+    }
+
+    // ─── PARALLAX SUBTLE ───────────────────────────────────────────
+    window.addEventListener('scroll', () => {
+      const y = window.scrollY;
+      document.querySelector('.bg-stars').style.transform = `translateY(${y * 0.2}px)`;
+    });
+  </script>
+</body>
+</html>

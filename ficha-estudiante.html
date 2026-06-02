@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ficha del Estudiante – Análisis Crítico Satelital</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #f8fafc;
+      color: #1e293b;
+      padding: 2rem;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    @media print {
+      body { padding: 0; background: white; font-size: 13px; }
+      .no-print { display: none !important; }
+      .page-break { page-break-before: always; }
+    }
+
+    /* PRINT BUTTON */
+    .print-btn {
+      position: fixed;
+      top: 1.5rem;
+      right: 1.5rem;
+      background: #3b82f6;
+      color: white;
+      border: none;
+      padding: 0.7rem 1.5rem;
+      border-radius: 0.5rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(59,130,246,0.3);
+      z-index: 100;
+    }
+    .print-btn:hover { background: #2563eb; }
+
+    /* SHEET WRAPPER */
+    .sheet {
+      max-width: 800px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 1rem;
+      overflow: hidden;
+      box-shadow: 0 4px 30px rgba(0,0,0,0.1);
+    }
+
+    /* HEADER */
+    .sheet-header {
+      background: linear-gradient(135deg, #1e3a5f 0%, #1e40af 50%, #0369a1 100%);
+      color: white;
+      padding: 2rem 2.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .sheet-header::before {
+      content: '🛰️';
+      position: absolute;
+      right: 2rem;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 5rem;
+      opacity: 0.15;
+    }
+    .sheet-eyebrow {
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: #93c5fd;
+      margin-bottom: 0.5rem;
+    }
+    .sheet-header h1 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.6rem;
+      font-weight: 700;
+      margin-bottom: 0.3rem;
+    }
+    .sheet-header p { color: #bfdbfe; font-size: 0.85rem; }
+
+    .meta-bar {
+      display: flex;
+      gap: 2rem;
+      margin-top: 1.5rem;
+      flex-wrap: wrap;
+    }
+    .meta-field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+    }
+    .meta-field label {
+      font-size: 0.6rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #93c5fd;
+    }
+    .meta-field .field-line {
+      border-bottom: 1px solid rgba(255,255,255,0.4);
+      min-width: 150px;
+      height: 1.4rem;
+    }
+
+    /* BODY */
+    .sheet-body { padding: 2rem 2.5rem; }
+
+    /* CONTEXT BOX */
+    .context-box {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-left: 4px solid #3b82f6;
+      border-radius: 0 0.5rem 0.5rem 0;
+      padding: 1rem 1.2rem;
+      margin-bottom: 1.5rem;
+    }
+    .context-box h3 {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #1d4ed8;
+      margin-bottom: 0.4rem;
+    }
+    .context-box p { font-size: 0.85rem; color: #1e40af; line-height: 1.6; }
+
+    /* INSTRUCTIONS */
+    .step-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      margin-bottom: 1.5rem;
+    }
+    .step-item {
+      display: flex;
+      gap: 0.75rem;
+      align-items: flex-start;
+    }
+    .step-num {
+      width: 22px;
+      height: 22px;
+      background: #dbeafe;
+      border: 1px solid #bfdbfe;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #1d4ed8;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .step-item p { font-size: 0.85rem; color: #334155; }
+    .step-item strong { color: #1e293b; }
+
+    /* SECTION TITLE */
+    .section-head {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #1e293b;
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 0.4rem;
+    }
+
+    /* OBSERVATION TABLE */
+    .obs-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 1.5rem;
+      font-size: 0.82rem;
+    }
+    .obs-table th {
+      background: #1e3a5f;
+      color: white;
+      padding: 0.6rem 0.8rem;
+      text-align: left;
+      font-weight: 600;
+      font-size: 0.75rem;
+    }
+    .obs-table th:first-child { border-radius: 0.25rem 0 0 0; }
+    .obs-table th:last-child { border-radius: 0 0.25rem 0 0; }
+    .obs-table td {
+      padding: 0.5rem 0.8rem;
+      border-bottom: 1px solid #e2e8f0;
+      vertical-align: top;
+    }
+    .obs-table tr:nth-child(even) td { background: #f8fafc; }
+    .obs-table td.year-cell {
+      font-weight: 700;
+      color: #1d4ed8;
+      white-space: nowrap;
+      width: 80px;
+    }
+    .obs-table td.write-cell {
+      border-bottom: 1px dashed #cbd5e1;
+      min-height: 32px;
+      color: #94a3b8;
+      font-style: italic;
+      font-size: 0.75rem;
+    }
+
+    /* CRITICAL QUESTION */
+    .question-box {
+      background: linear-gradient(135deg, #faf5ff, #eff6ff);
+      border: 2px solid #a78bfa;
+      border-radius: 0.75rem;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      position: relative;
+    }
+    .question-box::before {
+      content: '"';
+      position: absolute;
+      top: -0.5rem;
+      left: 1rem;
+      font-size: 4rem;
+      color: #c4b5fd;
+      font-family: Georgia, serif;
+      line-height: 1;
+    }
+    .question-label {
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #7c3aed;
+      margin-bottom: 0.5rem;
+    }
+    .question-text {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #1e1b4b;
+      line-height: 1.6;
+      padding-top: 0.5rem;
+    }
+    .question-text em {
+      color: #7c3aed;
+      font-style: normal;
+    }
+
+    /* WRITE LINES */
+    .write-lines {
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+      margin-bottom: 1.5rem;
+    }
+    .write-line {
+      border-bottom: 1px solid #cbd5e1;
+      height: 1.6rem;
+    }
+
+    /* DIMENSIONS */
+    .dim-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+    }
+    .dim-box {
+      border: 1px solid #e2e8f0;
+      border-radius: 0.5rem;
+      overflow: hidden;
+    }
+    .dim-box-header {
+      padding: 0.5rem 0.75rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .dim-box:nth-child(1) .dim-box-header { background: #dbeafe; color: #1d4ed8; }
+    .dim-box:nth-child(2) .dim-box-header { background: #fef3c7; color: #b45309; }
+    .dim-box:nth-child(3) .dim-box-header { background: #d1fae5; color: #065f46; }
+    .dim-box:nth-child(4) .dim-box-header { background: #fce7f3; color: #be185d; }
+    .dim-box-body {
+      padding: 0.5rem 0.75rem;
+    }
+    .dim-write {
+      border-bottom: 1px dashed #cbd5e1;
+      height: 1.3rem;
+      margin-bottom: 0.5rem;
+    }
+
+    /* COMMITMENT BOX */
+    .commitment-box {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-left: 4px solid #22c55e;
+      border-radius: 0 0.5rem 0.5rem 0;
+      padding: 1rem 1.2rem;
+      margin-bottom: 1.5rem;
+    }
+    .commitment-box h3 {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #15803d;
+      margin-bottom: 0.75rem;
+    }
+    .commitment-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      margin-bottom: 0.75rem;
+    }
+    .commitment-row label {
+      font-size: 0.82rem;
+      color: #166534;
+      white-space: nowrap;
+      font-weight: 500;
+      padding-top: 0.1rem;
+    }
+    .commitment-row .cline {
+      flex: 1;
+      border-bottom: 1px solid #86efac;
+      height: 1.4rem;
+    }
+
+    /* DATA BOX */
+    .data-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+    }
+    .data-item {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 0.5rem;
+      padding: 0.6rem;
+      text-align: center;
+    }
+    .data-item .dv {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #ef4444;
+    }
+    .data-item .dl {
+      font-size: 0.65rem;
+      color: #64748b;
+      margin-top: 0.1rem;
+      line-height: 1.3;
+    }
+
+    /* FOOTER */
+    .sheet-footer {
+      background: #f1f5f9;
+      border-top: 1px solid #e2e8f0;
+      padding: 1rem 2.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.7rem;
+      color: #64748b;
+    }
+
+    .divider {
+      height: 1px;
+      background: #e2e8f0;
+      margin: 1.5rem 0;
+    }
+
+    /* EVALUATION RUBRIC on page 2 */
+    .rubric-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.78rem;
+      margin-bottom: 1.5rem;
+    }
+    .rubric-table th {
+      background: #1e3a5f;
+      color: white;
+      padding: 0.5rem 0.7rem;
+      text-align: center;
+      font-weight: 600;
+    }
+    .rubric-table td {
+      padding: 0.5rem 0.7rem;
+      border: 1px solid #e2e8f0;
+      vertical-align: top;
+      font-size: 0.73rem;
+      color: #334155;
+    }
+    .rubric-table td.criteria {
+      font-weight: 600;
+      color: #1e293b;
+      background: #f8fafc;
+    }
+    .rubric-table .level-4 { background: #dcfce7; }
+    .rubric-table .level-3 { background: #d1fae5; }
+    .rubric-table .level-2 { background: #fef9c3; }
+    .rubric-table .level-1 { background: #fee2e2; }
+    .rubric-table .score-cell {
+      text-align: center;
+      font-weight: 700;
+      width: 60px;
+    }
+  </style>
+</head>
+<body>
+  <button class="print-btn no-print" onclick="window.print()">🖨️ Imprimir ficha</button>
+
+  <!-- PÁGINA 1: FICHA DEL ESTUDIANTE -->
+  <div class="sheet">
+    <div class="sheet-header">
+      <div class="sheet-eyebrow">Didáctica de las Ciencias Sociales · Geografía</div>
+      <h1>🛰️ Análisis Crítico con Google Earth Timelapse</h1>
+      <p>Animaciones Interactivas: Glaciar Tuni Condoriri & Lago Poopó · Bolivia</p>
+      <div class="meta-bar">
+        <div class="meta-field">
+          <label>Nombre del estudiante</label>
+          <div class="field-line"></div>
+        </div>
+        <div class="meta-field">
+          <label>Curso / Grupo</label>
+          <div class="field-line" style="min-width:100px"></div>
+        </div>
+        <div class="meta-field">
+          <label>Fecha</label>
+          <div class="field-line" style="min-width:120px"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sheet-body">
+
+      <!-- CONTEXTO -->
+      <div class="context-box">
+        <h3>📍 ¿Qué vamos a observar?</h3>
+        <p>
+          Hoy utilizaremos <strong>imágenes satelitales reales de 40 años</strong> (1984–2024) para ver cómo han
+          cambiado dos puntos críticos del territorio boliviano: el <strong>Glaciar Tuni Condoriri</strong> (Cordillera Real, La Paz)
+          y el <strong>Lago Poopó</strong> (Altiplano, Oruro). Observaremos, analizaremos y reflexionaremos sobre
+          nuestra responsabilidad como ciudadanos y ciudadanas.
+        </p>
+      </div>
+
+      <!-- DATOS CLAVE -->
+      <div class="data-strip">
+        <div class="data-item"><div class="dv">40</div><div class="dl">Años de imágenes satelitales</div></div>
+        <div class="data-item"><div class="dv">-80%</div><div class="dl">Masa perdida del Glaciar Tuni</div></div>
+        <div class="data-item"><div class="dv">2M+</div><div class="dl">Personas sin agua segura</div></div>
+        <div class="data-item"><div class="dv">2015</div><div class="dl">Año de muerte del Lago Poopó</div></div>
+      </div>
+
+      <!-- INSTRUCCIONES -->
+      <div class="section-head">📋 Instrucciones de la actividad</div>
+      <div class="step-list">
+        <div class="step-item"><div class="step-num">1</div><p>Observa la animación satelital de 1984 a 2024 <strong>en silencio</strong> la primera vez.</p></div>
+        <div class="step-item"><div class="step-num">2</div><p>En la segunda reproducción, <strong>pausa en los años indicados</strong> y anota lo que observas en la tabla.</p></div>
+        <div class="step-item"><div class="step-num">3</div><p>Compara: ¿La pérdida es <strong>más rápida al inicio o al final</strong> de la animación?</p></div>
+        <div class="step-item"><div class="step-num">4</div><p>Responde la pregunta de análisis crítico <strong>con tus propias palabras</strong>.</p></div>
+        <div class="step-item"><div class="step-num">5</div><p>Comparte tu reflexión con un compañero/a y <strong>debate las diferencias</strong> entre sus respuestas.</p></div>
+      </div>
+
+      <!-- TABLA DE OBSERVACIÓN -->
+      <div class="section-head">🔬 Tabla de Observación Satelital</div>
+      <table class="obs-table">
+        <thead>
+          <tr>
+            <th>Año</th>
+            <th>¿Qué observas en el Glaciar Tuni?</th>
+            <th>¿Qué observas en el Lago Poopó?</th>
+            <th>Velocidad del cambio</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="year-cell">1984</td>
+            <td class="write-cell">Línea de base...</td>
+            <td class="write-cell">Lago lleno...</td>
+            <td class="write-cell">–</td>
+          </tr>
+          <tr>
+            <td class="year-cell">1995</td>
+            <td class="write-cell"></td>
+            <td class="write-cell"></td>
+            <td class="write-cell">□ Lenta &nbsp; □ Media &nbsp; □ Rápida</td>
+          </tr>
+          <tr>
+            <td class="year-cell">2005</td>
+            <td class="write-cell"></td>
+            <td class="write-cell"></td>
+            <td class="write-cell">□ Lenta &nbsp; □ Media &nbsp; □ Rápida</td>
+          </tr>
+          <tr>
+            <td class="year-cell">2015</td>
+            <td class="write-cell"></td>
+            <td class="write-cell"></td>
+            <td class="write-cell">□ Lenta &nbsp; □ Media &nbsp; □ Rápida</td>
+          </tr>
+          <tr>
+            <td class="year-cell">2024</td>
+            <td class="write-cell"></td>
+            <td class="write-cell"></td>
+            <td class="write-cell">□ Lenta &nbsp; □ Media &nbsp; □ Rápida</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- PREGUNTA CRÍTICA -->
+      <div class="section-head">💬 Pregunta de Análisis Crítico</div>
+      <div class="question-box">
+        <div class="question-label">🔍 Para reflexionar en profundidad</div>
+        <p class="question-text">
+          Al observar la <em>velocidad de la animación en los últimos 10 años</em> en comparación con los
+          primeros 20, ¿cuál es nuestra <em>responsabilidad generacional</em> y qué pasará con el
+          <em>suministro de agua en La Paz y El Alto</em> para el futuro próximo?
+        </p>
+      </div>
+      <div class="write-lines">
+        <div class="write-line"></div>
+        <div class="write-line"></div>
+        <div class="write-line"></div>
+        <div class="write-line"></div>
+        <div class="write-line"></div>
+        <div class="write-line"></div>
+        <div class="write-line"></div>
+        <div class="write-line"></div>
+      </div>
+
+      <!-- DIMENSIONES -->
+      <div class="section-head">🔭 Cuatro dimensiones del análisis</div>
+      <div class="dim-grid">
+        <div class="dim-box">
+          <div class="dim-box-header">🌡️ Dimensión Ambiental</div>
+          <div class="dim-box-body">
+            <p style="font-size:0.72rem; color:#475569; margin-bottom:0.5rem">¿Qué procesos causan esto? ¿Qué relación tiene con el calentamiento global?</p>
+            <div class="dim-write"></div>
+            <div class="dim-write"></div>
+            <div class="dim-write"></div>
+          </div>
+        </div>
+        <div class="dim-box">
+          <div class="dim-box-header">⚖️ Dimensión Social</div>
+          <div class="dim-box-body">
+            <p style="font-size:0.72rem; color:#475569; margin-bottom:0.5rem">¿Quiénes sufren más las consecuencias? ¿Es una situación justa?</p>
+            <div class="dim-write"></div>
+            <div class="dim-write"></div>
+            <div class="dim-write"></div>
+          </div>
+        </div>
+        <div class="dim-box">
+          <div class="dim-box-header">🏙️ Dimensión Política</div>
+          <div class="dim-box-body">
+            <p style="font-size:0.72rem; color:#475569; margin-bottom:0.5rem">¿Qué decisiones políticas o económicas contribuyen al problema?</p>
+            <div class="dim-write"></div>
+            <div class="dim-write"></div>
+            <div class="dim-write"></div>
+          </div>
+        </div>
+        <div class="dim-box">
+          <div class="dim-box-header">🔮 Dimensión Futura</div>
+          <div class="dim-box-body">
+            <p style="font-size:0.72rem; color:#475569; margin-bottom:0.5rem">¿Cómo será La Paz en 2050? ¿Qué puedes hacer tú desde hoy?</p>
+            <div class="dim-write"></div>
+            <div class="dim-write"></div>
+            <div class="dim-write"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- COMPROMISO -->
+      <div class="commitment-box">
+        <h3>🌱 Mi compromiso como ciudadano/a</h3>
+        <div class="commitment-row">
+          <label>Una cosa que puedo cambiar en mi vida diaria:</label>
+          <div class="cline"></div>
+        </div>
+        <div class="commitment-row">
+          <label>Una acción que podemos hacer como clase:</label>
+          <div class="cline"></div>
+        </div>
+        <div class="commitment-row">
+          <label>Un mensaje para los gobiernos de Bolivia:</label>
+          <div class="cline"></div>
+        </div>
+      </div>
+
+    </div>
+    <div class="sheet-footer">
+      <span>Didáctica de las Ciencias Sociales · Geografía · 2026</span>
+      <span>Datos: NASA Landsat, ESA Sentinel-2, IPCC, SENAMHI Bolivia</span>
+      <span>Página 1 / 2</span>
+    </div>
+  </div>
+
+  <!-- PÁGINA 2: RÚBRICA DE EVALUACIÓN -->
+  <div style="max-width:800px; margin: 2rem auto 0; padding-bottom: 2rem;">
+    <div class="sheet page-break">
+      <div class="sheet-header" style="background: linear-gradient(135deg, #064e3b 0%, #065f46 50%, #047857 100%);">
+        <div class="sheet-eyebrow">Instrumento de evaluación</div>
+        <h1 style="font-size:1.4rem">📊 Rúbrica de Evaluación – Análisis Crítico Satelital</h1>
+        <p style="color:#a7f3d0;">Para uso del/la docente · Didáctica de las Ciencias Sociales · Geografía</p>
+      </div>
+      <div class="sheet-body">
+
+        <div class="context-box" style="background:#f0fdf4; border-color: #bbf7d0; border-left-color: #22c55e;">
+          <h3 style="color:#15803d">📌 Indicaciones para el/la docente</h3>
+          <p style="color:#166534">
+            Esta rúbrica evalúa la calidad del análisis crítico del estudiante a partir de la observación
+            de la animación satelital de Google Earth. Califica cada criterio del 1 al 4 y suma el puntaje total.
+            Puntaje máximo: <strong>20 puntos</strong>. Nota mínima de aprobación: <strong>12 puntos</strong>.
+          </p>
+        </div>
+
+        <div class="section-head">📋 Rúbrica de evaluación</div>
+        <table class="rubric-table">
+          <thead>
+            <tr>
+              <th style="width: 22%; text-align:left;">Criterio</th>
+              <th class="level-4">4 – Sobresaliente</th>
+              <th class="level-3">3 – Satisfactorio</th>
+              <th class="level-2">2 – En desarrollo</th>
+              <th class="level-1">1 – Insuficiente</th>
+              <th>Pts.</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="criteria">1. Observación y descripción</td>
+              <td class="level-4">Describe con detalle los cambios en glaciar y lago en todos los años. Usa vocabulario geográfico preciso.</td>
+              <td class="level-3">Describe cambios en la mayoría de los años con vocabulario adecuado.</td>
+              <td class="level-2">Describe cambios parcialmente o con vocabulario impreciso.</td>
+              <td class="level-1">Descripción mínima o ausente. No usa vocabulario geográfico.</td>
+              <td class="score-cell">/4</td>
+            </tr>
+            <tr>
+              <td class="criteria">2. Análisis de causas</td>
+              <td class="level-4">Identifica causas locales y globales del cambio (cambio climático, actividad humana) con argumentos sólidos.</td>
+              <td class="level-3">Identifica causas principales con cierta argumentación.</td>
+              <td class="level-2">Menciona causas pero sin desarrollar los argumentos.</td>
+              <td class="level-1">No identifica causas o las confunde.</td>
+              <td class="score-cell">/4</td>
+            </tr>
+            <tr>
+              <td class="criteria">3. Dimensión social y justicia</td>
+              <td class="level-4">Analiza en profundidad quiénes se ven más afectados y por qué, con perspectiva de justicia ambiental.</td>
+              <td class="level-3">Identifica grupos afectados con algún análisis de impacto.</td>
+              <td class="level-2">Menciona grupos afectados superficialmente.</td>
+              <td class="level-1">No considera la dimensión social o humana.</td>
+              <td class="score-cell">/4</td>
+            </tr>
+            <tr>
+              <td class="criteria">4. Responsabilidad generacional</td>
+              <td class="level-4">Reflexiona con profundidad sobre su rol como joven ciudadano/a y propone acciones concretas y realistas.</td>
+              <td class="level-3">Reconoce su responsabilidad y propone alguna acción.</td>
+              <td class="level-2">Menciona responsabilidad de forma vaga.</td>
+              <td class="level-1">No reflexiona sobre responsabilidad ni propone acciones.</td>
+              <td class="score-cell">/4</td>
+            </tr>
+            <tr>
+              <td class="criteria">5. Proyección al futuro</td>
+              <td class="level-4">Argumenta con coherencia cómo será La Paz/El Alto si la tendencia no cambia, basándose en los datos observados.</td>
+              <td class="level-3">Realiza proyección general con cierta coherencia.</td>
+              <td class="level-2">Menciona consecuencias futuras sin argumentación.</td>
+              <td class="level-1">No realiza proyección o es incoherente con los datos.</td>
+              <td class="score-cell">/4</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- TOTAL y OBSERVACIONES -->
+        <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 1rem; margin-bottom: 1.5rem;">
+          <div style="background: #1e3a5f; border-radius: 0.75rem; padding: 1.2rem; text-align: center; color: white;">
+            <div style="font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase; color: #93c5fd; margin-bottom: 0.5rem;">Puntaje Total</div>
+            <div style="font-family: 'Space Grotesk'; font-size: 3rem; font-weight: 700; line-height: 1;">___</div>
+            <div style="font-size: 0.8rem; color: #bfdbfe; margin-top: 0.3rem;">de 20 puntos</div>
+            <div style="margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid rgba(255,255,255,0.15);">
+              <div style="font-size: 0.7rem; color: #93c5fd;">Escala</div>
+              <div style="font-size: 0.72rem; color: #bfdbfe; margin-top: 0.2rem;">
+                18–20: Excelente<br/>14–17: Bueno<br/>12–13: Suficiente<br/>&lt;12: Insuficiente
+              </div>
+            </div>
+          </div>
+          <div>
+            <div style="font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #64748b; margin-bottom: 0.5rem;">Observaciones del docente</div>
+            <div style="border: 1px solid #e2e8f0; border-radius: 0.5rem; padding: 0.75rem; min-height: 120px; background: #f8fafc;"></div>
+          </div>
+        </div>
+
+        <!-- CONEXIONES CURRICULARES -->
+        <div class="section-head">🎓 Conexiones curriculares y competencias desarrolladas</div>
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem;">
+          <div style="background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 0.5rem; padding: 0.75rem;">
+            <div style="font-size: 0.7rem; font-weight: 700; color: #1d4ed8; margin-bottom: 0.3rem;">📌 Contenido</div>
+            <ul style="font-size: 0.73rem; color: #1e40af; list-style: disc; padding-left: 1rem; line-height: 1.7;">
+              <li>Geografía física de Bolivia</li>
+              <li>Cambio climático y recursos hídricos</li>
+              <li>Glaciares andinos y sistema hídrico</li>
+              <li>Poblaciones y territorios vulnerables</li>
+            </ul>
+          </div>
+          <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 0.5rem; padding: 0.75rem;">
+            <div style="font-size: 0.7rem; font-weight: 700; color: #15803d; margin-bottom: 0.3rem;">🧠 Competencias</div>
+            <ul style="font-size: 0.73rem; color: #166534; list-style: disc; padding-left: 1rem; line-height: 1.7;">
+              <li>Pensamiento crítico y analítico</li>
+              <li>Lectura de imágenes satelitales</li>
+              <li>Argumentación con evidencia</li>
+              <li>Ciudadanía activa y responsable</li>
+            </ul>
+          </div>
+          <div style="background: #faf5ff; border: 1px solid #e9d5ff; border-radius: 0.5rem; padding: 0.75rem;">
+            <div style="font-size: 0.7rem; font-weight: 700; color: #7c3aed; margin-bottom: 0.3rem;">🔗 Transversalidad</div>
+            <ul style="font-size: 0.73rem; color: #6d28d9; list-style: disc; padding-left: 1rem; line-height: 1.7;">
+              <li>Educación ambiental</li>
+              <li>Derechos de la Madre Tierra</li>
+              <li>Justicia e identidad territorial</li>
+              <li>Tecnología y pensamiento espacial</li>
+            </ul>
+          </div>
+        </div>
+
+      </div>
+      <div class="sheet-footer">
+        <span>Didáctica de las Ciencias Sociales · Geografía · 2026</span>
+        <span>Datos: NASA Landsat, ESA Sentinel-2, IPCC, SENAMHI Bolivia</span>
+        <span>Página 2 / 2</span>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>
